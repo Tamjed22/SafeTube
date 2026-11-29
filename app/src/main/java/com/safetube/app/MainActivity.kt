@@ -1,7 +1,5 @@
 package com.safetube.app
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Subscriptions
@@ -26,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -83,7 +79,6 @@ fun SafeTubeApp() {
     var page by remember { mutableStateOf("Home") }
     var query by remember { mutableStateOf("") }
     var selectedVideo by remember { mutableStateOf<Video?>(null) }
-    val context = LocalContext.current
 
     val subscribedChannels = demoChannels.filter { it.id in subscribed }
     // Strict client-side allow-list: only videos whose channel ID is subscribed can enter Home.
@@ -102,7 +97,11 @@ fun SafeTubeApp() {
         Scaffold(
             containerColor = Color.White,
             bottomBar = {
-                NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().background(Color.White).padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     NavItem("Home", page, { page = "Home" }, Icons.Default.Home)
                     NavItem("Channels", page, { page = "Channels" }, Icons.Default.Subscriptions)
                     NavItem("Library", page, { page = "Library" }, Icons.Default.VideoLibrary)
@@ -150,19 +149,13 @@ fun SafeTubeApp() {
 
 @Composable
 private fun NavItem(label: String, selected: String, onClick: () -> Unit, icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    NavigationBarItem(
-        selected = selected == label,
-        onClick = onClick,
-        icon = { Icon(icon, contentDescription = label) },
-        label = { Text(label, fontSize = 11.sp) },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = BrandRed,
-            selectedTextColor = BrandRed,
-            indicatorColor = Color(0xFFFFE8E6),
-            unselectedIconColor = Ink,
-            unselectedTextColor = Muted
-        )
-    )
+    Column(
+        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(icon, contentDescription = label, tint = if (selected == label) BrandRed else Muted)
+        Text(label, fontSize = 10.sp, color = if (selected == label) BrandRed else Muted)
+    }
 }
 
 @Composable
@@ -206,7 +199,7 @@ private fun HomePage(videos: List<Video>, channelCount: Int, onVideo: (Video) ->
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("আপনার ভিডিও", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
-            Text("$channelCountটি চ্যানেল", fontSize = 12.sp, color = Muted)
+            Text("${channelCount}টি চ্যানেল", fontSize = 12.sp, color = Muted)
         }
         if (videos.isEmpty()) {
             EmptyState("এখনো কোনো চ্যানেল যুক্ত করা হয়নি", "Channels থেকে আপনার পছন্দের চ্যানেল যুক্ত করুন।")
